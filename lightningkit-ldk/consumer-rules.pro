@@ -1,0 +1,2 @@
+-keep class org.ldk.** { *; }
+-keep class cash.p.lightningkit.** { *; }

@@ -1,0 +1,32 @@
+plugins {
+    id 'org.jetbrains.kotlin.jvm'
+    id 'maven-publish'
+}
+
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+java {
+    sourceCompatibility = JavaVersion.toVersion(libs.versions.jvm.get())
+    targetCompatibility = JavaVersion.toVersion(libs.versions.jvm.get())
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = JvmTarget.fromTarget(libs.versions.jvm.get())
+    }
+}
+
+dependencies {
+    api libs.kotlinx.coroutines.core
+}
+
+publishing {
+    publications {
+        release(MavenPublication) {
+            from components.java
+            groupId = 'com.github.piratecash.lightning-kit-android'
+            artifactId = 'lightningkit-core'
+            version = rootProject.ext.library_version
+        }
+    }
+}

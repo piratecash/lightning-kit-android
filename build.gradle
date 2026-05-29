@@ -1,0 +1,18 @@
+plugins {
+    alias(libs.plugins.android.library) apply false
+    alias(libs.plugins.kotlin.jvm) apply false
+}
+
+ext {
+    compile_sdk_version = libs.versions.compileSdk.get().toInteger()
+    min_sdk_version = libs.versions.minSdk.get().toInteger()
+    library_version = providers.environmentVariable("VERSION")
+            .orElse(providers.environmentVariable("VERSION_NAME"))
+            .orElse("0.0.1-local")
+            .get()
+}
+
+allprojects {
+    group = 'com.github.piratecash.lightning-kit-android'
+    version = rootProject.ext.library_version
+}
