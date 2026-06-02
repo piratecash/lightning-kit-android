@@ -19,7 +19,6 @@ import org.ldk.structs.Filter
 import org.ldk.structs.KVStoreSync
 import org.ldk.structs.Logger
 import org.ldk.structs.MonitorName
-import org.ldk.structs.Option_ThirtyTwoBytesZ
 import org.ldk.structs.Persist
 import org.ldk.structs.Record
 import org.ldk.structs.Result_CVec_StrZIOErrorZ
@@ -156,7 +155,7 @@ private class LdkPersister(
 
     override fun archive_persisted_channel(name: MonitorName?) {
         try {
-            name?.to_str()?.let { store.remove(CHANNEL_MONITOR_NAMESPACE, "", monitorKey(it)) }
+            name?.to_str()?.let { store.remove(CHANNEL_MONITOR_NAMESPACE, "", it) }
         } catch (error: Throwable) {
             logSink.log("Failed to archive channel monitor ${name?.to_str()}: ${error.message}")
         }
@@ -172,7 +171,7 @@ private class LdkPersister(
         }
 
         return try {
-            store.write(CHANNEL_MONITOR_NAMESPACE, "", monitorKey(monitorName), monitorBytes)
+            store.write(CHANNEL_MONITOR_NAMESPACE, "", monitorName, monitorBytes)
             ChannelMonitorUpdateStatus.LDKChannelMonitorUpdateStatus_Completed
         } catch (error: Throwable) {
             logSink.log("Failed to persist channel monitor $monitorName: ${error.message}")
@@ -195,17 +194,9 @@ private fun ConfirmationTarget?.toLightningFeeTarget(): LightningFeeTarget {
     }
 }
 
-private fun Option_ThirtyTwoBytesZ.bytesOrNull(): ByteArray? {
-    return (this as? Option_ThirtyTwoBytesZ.Some)?.some
-}
-
-private fun Short.toUnsignedLong(): Long {
-    return (toInt() and USHORT_MASK).toLong()
-}
-
-private fun monitorKey(name: String): String {
-    return name.replace(Regex("[^A-Za-z0-9._-]"), "_")
-}
-
-private const val USHORT_MASK = 0xFFFF
-private const val CHANNEL_MONITOR_NAMESPACE = "channel-monitors"
+// LDK-canonical monitor location. UtilMethods.read_channel_monitors lists exactly
+// CHANNEL_MONITOR_PERSISTENCE_PRIMARY_NAMESPACE ("monitors") + secondary "" and validates that each
+// stored key equals the monitor's persistence_key(); persisting anywhere else makes channels silently
+// unrecoverable on restart. The key is MonitorName.to_str() (== ChannelMonitor.persistence_key()),
+// which is already filesystem-safe (funding-outpoint `<txid>_<index>` for v1, channel_id for v2).
+private const val CHANNEL_MONITOR_NAMESPACE = "monitors"

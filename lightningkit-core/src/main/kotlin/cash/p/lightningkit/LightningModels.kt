@@ -65,6 +65,7 @@ data class CreateInvoiceRequest(
 
 data class LightningInvoice(
     val encoded: String,
+    val paymentHash: ByteArray,
     val amountMsat: Long?,
     val expiresAtSeconds: Long,
 )
@@ -77,6 +78,7 @@ enum class LightningPaymentStatus {
 
 data class LightningPayment(
     val id: LightningPaymentId,
+    val paymentHash: ByteArray,
     val status: LightningPaymentStatus,
     val amountMsat: Long?,
     val createdAtSeconds: Long,
